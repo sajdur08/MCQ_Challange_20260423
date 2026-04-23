@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCQ Exam Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f0f2f5; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 30px 16px; }
+    #app { background: #fff; border-radius: 14px; box-shadow: 0 2px 20px rgba(0,0,0,0.10); max-width: 640px; width: 100%; padding: 28px; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .header-bar { background: #f8f8f8; border: 1px solid #e0e0e0; border-radius: 10px; padding: 12px 16px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; background: #dbeafe; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: bold; color: #1d4ed8; flex-shrink: 0; }
+    .header-info { flex: 1; }
+    .header-name { font-size: 15px; font-weight: bold; color: #111; }
+    .header-sub { font-size: 12px; color: #666; margin-top: 2px; font-family: monospace; }
+
+    h1 { font-size: 24px; font-weight: bold; color: #111; margin-bottom: 8px; }
+    h2 { font-size: 20px; font-weight: bold; color: #111; margin-bottom: 16px; }
+    p { font-size: 15px; color: #555; line-height: 1.6; margin-bottom: 12px; }
+    label { font-size: 14px; color: #444; display: block; margin-bottom: 6px; font-weight: bold; }
+
+    input[type="text"], input[type="tel"] { width: 100%; padding: 10px 14px; font-size: 15px; border: 1px solid #ccc; border-radius: 8px; outline: none; transition: border-color 0.2s; }
+    input[type="text"]:focus, input[type="tel"]:focus { border-color: #333; }
+    .field { margin-bottom: 16px; }
+
+    .btn-primary { display: inline-block; padding: 12px 32px; background: #111; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; transition: background 0.15s; }
+    .btn-primary:hover { background: #333; }
+
+    .card { background: #fff; border: 1px solid #e0e0e0; border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+
+    .brief-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+    .brief-item { background: #f8f8f8; border-radius: 8px; padding: 14px 16px; }
+    .brief-item .val { font-size: 22px; font-weight: bold; color: #111; }
+    .brief-item .lbl { font-size: 12px; color: #777; margin-top: 3px; }
+
+    .notice { border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 14px; line-height: 1.6; }
+    .notice-warn { background: #fff7ed; border: 1px solid #fed7aa; color: #92400e; }
+    .notice-red { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .notice-blue { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+
+    .prize-box { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1px solid #fcd34d; border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
+    .prize-title { font-size: 16px; font-weight: bold; color: #78350f; margin-bottom: 10px; }
+    .prize-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #fde68a; font-size: 15px; color: #451a03; }
+    .prize-row:last-of-type { border-bottom: none; }
+    .prize-emoji { font-size: 20px; width: 28px; text-align: center; }
+    .prize-note { font-size: 13px; color: #78350f; margin-top: 10px; text-align: center; border-top: 1px solid #fde68a; padding-top: 10px; }
+
+    .progress-bar { height: 5px; background: #e0e0e0; border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #111; transition: width 0.3s; border-radius: 3px; width: 0%; }
+
+    .timer-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 20px; border: 1px solid #ddd; font-size: 14px; font-weight: bold; color: #333; background: #f8f8f8; margin-bottom: 14px; }
+    .timer-badge.urgent { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .timer-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0.7; flex-shrink: 0; }
+
+    .q-num { font-size: 12px; color: #888; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .q-text { font-size: 18px; font-weight: bold; color: #111; margin-bottom: 20px; line-height: 1.5; }
+
+    .opt-btn { display: block; width: 100%; text-align: left; padding: 12px 16px; margin-bottom: 10px; background: #fff; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; color: #111; cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+    .opt-btn:hover:not(:disabled) { background: #f0f0f0; border-color: #999; }
+    .opt-btn.correct { background: #dcfce7; border-color: #86efac; color: #166534; font-weight: bold; }
+    .opt-btn.wrong { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+    .opt-btn.skipped-hl { background: #f3f4f6; border-color: #d1d5db; color: #6b7280; }
+    .opt-btn:disabled { cursor: not-allowed; }
+
+    .score-big { font-size: 58px; font-weight: bold; color: #111; text-align: center; margin: 8px 0 4px; line-height: 1; }
+    .score-sub { text-align: center; font-size: 13px; color: #888; margin-bottom: 12px; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat-item { border-radius: 8px; padding: 12px 8px; text-align: center; }
+    .stat-val { font-size: 20px; font-weight: bold; }
+    .stat-lbl { font-size: 11px; color: #777; margin-top: 3px; }
+    .s-green { background: #dcfce7; } .s-green .stat-val { color: #166534; }
+    .s-red { background: #fee2e2; } .s-red .stat-val { color: #991b1b; }
+    .s-gray { background: #f3f4f6; } .s-gray .stat-val { color: #374151; }
+    .s-blue { background: #dbeafe; } .s-blue .stat-val { color: #1d4ed8; }
+
+    .summary-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .summary-table th { text-align: left; padding: 9px 12px; background: #f8f8f8; color: #555; font-weight: bold; border-bottom: 1px solid #e0e0e0; }
+    .summary-table td { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; color: #111; vertical-align: top; }
+    .summary-table tr:last-child td { border-bottom: none; }
+    .tag { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+    .tag-correct { background: #dcfce7; color: #166534; }
+    .tag-wrong { background: #fee2e2; color: #991b1b; }
+    .tag-skip { background: #f3f4f6; color: #6b7280; }
+
+    .blocked-box { text-align: center; padding: 50px 20px; }
+    .blocked-icon { font-size: 56px; margin-bottom: 16px; }
+    .blocked-title { font-size: 22px; font-weight: bold; color: #111; margin-bottom: 10px; }
+
+    .divider { border: none; border-top: 1px solid #e0e0e0; margin: 20px 0; }
+    .error-msg { font-size: 13px; color: #dc2626; margin-top: 4px; display: none; }
+
+    @media (max-width: 480px) {
+      #app { padding: 18px; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- PAGE 1: Registration -->
+  <div class="page active" id="page-name">
+    <div style="margin-bottom: 24px; margin-top: 4px;">
+      <h1>🎓 MCQ Exam Portal</h1>
+      <p>Register with your name and mobile number to get a unique Candidate ID and start the exam.</p>
+    </div>
+    <div class="card">
+      <div class="field">
+        <label for="name-input">Full Name</label>
+        <input type="text" id="name-input" placeholder="e.g. Rahim Uddin" maxlength="60" />
+        <div class="error-msg" id="name-error">⚠ Please enter your full name.</div>
+      </div>
+      <div class="field" style="margin-bottom: 20px;">
+        <label for="mobile-input">Mobile Number</label>
+        <input type="tel" id="mobile-input" placeholder="e.g. 01712345678" maxlength="15" />
+        <div class="error-msg" id="mobile-error">⚠ Please enter a valid mobile number.</div>
+      </div>
+      <button class="btn-primary" id="btn-register">Register &amp; Continue &rarr;</button>
+    </div>
+  </div>
+
+  <!-- PAGE BLOCKED: Already attempted -->
+  <div class="page" id="page-blocked">
+    <div class="blocked-box">
+      <div class="blocked-icon">🚫</div>
+      <div class="blocked-title">Already Attempted</div>
+      <p>This mobile number has already been used to take the exam.</p>
+      <p>Each candidate can give this exam only <strong>once</strong>.</p>
+      <hr class="divider">
+      <p style="font-size:14px;color:#444;margin-bottom:14px;">📢 Follow our Facebook page to see the <strong>prize winner list on Friday</strong> and get notified about new exams!</p>
+      <a href="https://www.facebook.com/profile.php?id=61569213219926" target="_blank"
+        style="display:inline-flex;align-items:center;gap:10px;background:#1877f2;color:#fff;padding:12px 24px;border-radius:8px;font-size:15px;font-weight:bold;text-decoration:none;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.874v2.25h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+        Follow MCQ Challenge Page
+      </a>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Exam Brief -->
+  <div class="page" id="page-brief">
+    <div class="header-bar" id="hdr-brief"></div>
+    <h2>Exam Overview</h2>
+    <div class="brief-grid">
+      <div class="brief-item"><div class="val">10</div><div class="lbl">Total Questions</div></div>
+      <div class="brief-item"><div class="val">30s</div><div class="lbl">Per Question</div></div>
+      <div class="brief-item"><div class="val">+1</div><div class="lbl">Correct Answer</div></div>
+      <div class="brief-item"><div class="val">−0.25</div><div class="lbl">Wrong Answer</div></div>
+    </div>
+
+    <div class="notice notice-red">
+      ⚠️ <strong>Negative Marking:</strong> Each wrong answer deducts <strong>0.25 marks</strong>. Unanswered (skipped) questions carry no penalty.
+    </div>
+
+    <div class="notice notice-blue">
+      🔒 <strong>One Attempt Only:</strong> Each candidate can give this exam only <strong>once</strong>. Your mobile number will be used to verify your entry.
+    </div>
+
+    <div class="prize-box">
+      <div class="prize-title">🏆 MCQ Challenge Prize</div>
+      <div class="prize-row"><span class="prize-emoji">🥇</span><strong>1st Prize:</strong>&nbsp;&nbsp;৳300</div>
+      <div class="prize-row"><span class="prize-emoji">🥈</span><strong>2nd Prize:</strong>&nbsp;&nbsp;৳200</div>
+      <div class="prize-row"><span class="prize-emoji">🥉</span><strong>3rd Prize:</strong>&nbsp;&nbsp;৳100</div>
+      <div class="prize-note">🎉 Prizes will be sent via bKash or mobile recharge on Friday</div>
+    </div>
+
+    <hr class="divider">
+    <button class="btn-primary" id="btn-start">Start Exam</button>
+  </div>
+
+  <!-- PAGE 3: Questions -->
+  <div class="page" id="page-question">
+    <div class="header-bar" id="hdr-q"></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="timer-badge" id="timer-badge">
+      <span class="timer-dot"></span>
+      <span id="timer-text">30s</span>
+    </div>
+    <div class="q-num" id="q-num"></div>
+    <div class="q-text" id="q-text"></div>
+    <div id="q-options"></div>
+  </div>
+
+  <!-- PAGE 4: Result Summary -->
+  <div class="page" id="page-result">
+    <div class="header-bar" id="hdr-result"></div>
+
+    <!-- Score card -->
+    <div class="card" style="text-align:center; padding: 24px 20px;">
+      <p style="font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:#888;margin-bottom:4px;">Final Score</p>
+      <div class="score-big" id="res-score">—</div>
+      <div class="score-sub">out of 10 marks &nbsp;|&nbsp; Correct ×1 &nbsp; Wrong −0.25</div>
+      <div id="res-rank-badge" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-item s-green"><div class="stat-val" id="stat-correct">0</div><div class="stat-lbl">Correct</div></div>
+      <div class="stat-item s-red"><div class="stat-val" id="stat-wrong">0</div><div class="stat-lbl">Wrong</div></div>
+      <div class="stat-item s-gray"><div class="stat-val" id="stat-skip">0</div><div class="stat-lbl">Skipped</div></div>
+      <div class="stat-item s-blue"><div class="stat-val" id="stat-pct">0%</div><div class="stat-lbl">Accuracy</div></div>
+    </div>
+
+    <!-- Prize highlight -->
+    <div class="prize-box" id="res-prize-box" style="display:none; margin-bottom:16px;">
+      <div class="prize-title" id="res-prize-title"></div>
+      <div class="prize-note">🎉 Prize will be sent via bKash or mobile recharge on Friday</div>
+    </div>
+
+    <!-- Facebook follow box -->
+    <div style="background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:20px;text-align:center;margin-bottom:16px;">
+      <div style="font-size:18px;font-weight:bold;color:#1e40af;margin-bottom:6px;">📢 See the Prize Winner List on Friday!</div>
+      <p style="font-size:14px;color:#374151;margin-bottom:16px;">Follow our Facebook page to get the <strong>winner announcement</strong>, prize distribution updates, and notifications for <strong>new MCQ exams</strong>!</p>
+      <a href="https://www.facebook.com/profile.php?id=61569213219926" target="_blank"
+        style="display:inline-flex;align-items:center;gap:10px;background:#1877f2;color:#fff;padding:12px 26px;border-radius:8px;font-size:15px;font-weight:bold;text-decoration:none;margin-bottom:10px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.874v2.25h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+        👍 Like &amp; Follow MCQ Challenge Page
+      </a>
+      <div style="font-size:12px;color:#6b7280;margin-top:6px;">Winner list will be posted on Friday 🎉</div>
+    </div>
+
+    <p style="font-size:13px;color:#888;text-align:center;margin-bottom:0;">
+      ✅ Your result has been recorded. Thank you for participating!
+    </p>
+  </div>
+
+</div>
+
+<script>
+  const questions = [
+    { q: "What is 2 + 2?", options: ["3", "4", "5", "6"], answer: 1 },
+    { q: "What is the capital of Bangladesh?", options: ["Chittagong", "Dhaka", "Khulna", "Sylhet"], answer: 1 },
+    { q: "5 x 3 = ?", options: ["15", "10", "20", "25"], answer: 0 },
+    { q: "The sun rises in which direction?", options: ["West", "North", "East", "South"], answer: 2 },
+    { q: "HTML stands for?", options: ["Hyper Trainer Markup Language", "Hyper Text Markup Language", "High Text Modern Language", "None of these"], answer: 1 },
+    { q: "JavaScript is primarily a?", options: ["Programming Language", "Car Brand", "Food Item", "Animal Species"], answer: 0 },
+    { q: "10 / 2 = ?", options: ["2", "3", "5", "10"], answer: 2 },
+    { q: "What color is the sky on a clear day?", options: ["Blue", "Red", "Green", "Black"], answer: 0 },
+    { q: "What is the chemical formula for water?", options: ["CO2", "H2O", "O2", "NaCl"], answer: 1 },
+    { q: "The shape of the Earth is best described as?", options: ["Flat", "Roughly Spherical", "Square", "Triangular"], answer: 1 }
+  ];
+
+  const STORAGE_KEY = "mcq_portal_attempted_v1";
+  const NEGATIVE = 0.25;
+
+  let candidateName = "", candidateMobile = "", candidateId = "";
+  let currentQ = 0, rawScore = 0, correctCount = 0, wrongCount = 0, skipCount = 0;
+  let answers = [];
+  let timeLeft = 30, timer = null;
+
+  function genId() {
+    const L = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+    let s = "";
+    for (let i = 0; i < 3; i++) s += L[Math.floor(Math.random() * L.length)];
+    return "BD-" + s + "-" + String(Math.floor(Math.random() * 9000) + 1000);
+  }
+
+  function initials(name) {
+    return name.trim().split(/\s+/).slice(0,2).map(w => w[0].toUpperCase()).join("");
+  }
+
+  function makeHeader(name, id, mobile) {
+    return `<div class="avatar">${initials(name)}</div>
+      <div class="header-info">
+        <div class="header-name">${name}</div>
+        <div class="header-sub">ID: ${id} &nbsp;|&nbsp; 📱 ${mobile}</div>
+      </div>`;
+  }
+
+  function showPage(id) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    window.scrollTo(0, 0);
+  }
+
+  function getAttempted() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
+  }
+
+  function saveAttempted(mobile) {
+    const list = getAttempted();
+    if (!list.includes(mobile)) { list.push(mobile); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
+  }
+
+  // Registration
+  document.getElementById("btn-register").addEventListener("click", () => {
+    const name = document.getElementById("name-input").value.trim();
+    const mobile = document.getElementById("mobile-input").value.replace(/\s/g,"").trim();
+    let ok = true;
+    if (!name) { document.getElementById("name-error").style.display = "block"; ok = false; }
+    else document.getElementById("name-error").style.display = "none";
+    if (!mobile || mobile.length < 7) { document.getElementById("mobile-error").style.display = "block"; ok = false; }
+    else document.getElementById("mobile-error").style.display = "none";
+    if (!ok) return;
+
+    if (getAttempted().includes(mobile)) { showPage("page-blocked"); return; }
+
+    candidateName = name; candidateMobile = mobile; candidateId = genId();
+    const hdr = makeHeader(candidateName, candidateId, candidateMobile);
+    ["hdr-brief","hdr-q","hdr-result"].forEach(id => document.getElementById(id).innerHTML = hdr);
+    showPage("page-brief");
+  });
+
+  document.getElementById("name-input").addEventListener("keydown", e => { if (e.key==="Enter") document.getElementById("mobile-input").focus(); });
+  document.getElementById("mobile-input").addEventListener("keydown", e => { if (e.key==="Enter") document.getElementById("btn-register").click(); });
+
+  document.getElementById("btn-start").addEventListener("click", () => {
+    currentQ = 0; rawScore = 0; correctCount = 0; wrongCount = 0; skipCount = 0; answers = [];
+    showPage("page-question");
+    loadQuestion();
+  });
+
+  function loadQuestion() {
+    clearInterval(timer);
+    if (currentQ >= questions.length) { finishExam(); return; }
+    timeLeft = 30;
+    document.getElementById("progress-fill").style.width = (currentQ / questions.length * 100) + "%";
+    document.getElementById("q-num").textContent = "Question " + (currentQ+1) + " of " + questions.length;
+    const q = questions[currentQ];
+    document.getElementById("q-text").textContent = q.q;
+    const opts = document.getElementById("q-options");
+    opts.innerHTML = "";
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.textContent = opt;
+      btn.addEventListener("click", () => selectAnswer(i));
+      opts.appendChild(btn);
+    });
+    updateTimer();
+    timer = setInterval(() => {
+      timeLeft--;
+      updateTimer();
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        answers.push({ chosen: null, correct: questions[currentQ].answer });
+        skipCount++;
+        highlightSkip();
+        setTimeout(() => { currentQ++; loadQuestion(); }, 800);
+      }
+    }, 1000);
+  }
+
+  function updateTimer() {
+    document.getElementById("timer-text").textContent = timeLeft + "s";
+    const b = document.getElementById("timer-badge");
+    timeLeft <= 10 ? b.classList.add("urgent") : b.classList.remove("urgent");
+  }
+
+  function highlightSkip() {
+    const btns = document.querySelectorAll(".opt-btn");
+    btns.forEach(b => { b.disabled = true; b.classList.add("skipped-hl"); });
+    if (btns[questions[currentQ].answer]) {
+      btns[questions[currentQ].answer].classList.remove("skipped-hl");
+      btns[questions[currentQ].answer].classList.add("correct");
+    }
+  }
+
+  function selectAnswer(idx) {
+    clearInterval(timer);
+    const btns = document.querySelectorAll(".opt-btn");
+    btns.forEach(b => b.disabled = true);
+    const correct = questions[currentQ].answer;
+    answers.push({ chosen: idx, correct });
+    if (idx === correct) {
+      rawScore += 1; correctCount++;
+      btns[idx].classList.add("correct");
+    } else {
+      rawScore -= NEGATIVE; wrongCount++;
+      btns[idx].classList.add("wrong");
+      btns[correct].classList.add("correct");
+    }
+    document.getElementById("progress-fill").style.width = ((currentQ+1) / questions.length * 100) + "%";
+    setTimeout(() => { currentQ++; loadQuestion(); }, 900);
+  }
+
+  function finishExam() {
+    clearInterval(timer);
+    saveAttempted(candidateMobile);
+    showResult();
+  }
+
+  function showResult() {
+    const finalScore = Math.max(0, rawScore);
+    const displayScore = Number.isInteger(finalScore) ? finalScore : parseFloat(finalScore.toFixed(2));
+    const accuracy = (correctCount + wrongCount) > 0 ? Math.round(correctCount / (correctCount + wrongCount) * 100) : 0;
+
+    document.getElementById("res-score").textContent = displayScore;
+    document.getElementById("stat-correct").textContent = correctCount;
+    document.getElementById("stat-wrong").textContent = wrongCount;
+    document.getElementById("stat-skip").textContent = skipCount;
+    document.getElementById("stat-pct").textContent = accuracy + "%";
+
+    // Rank badge
+    const rankBadge = document.getElementById("res-rank-badge");
+    const prizeBox = document.getElementById("res-prize-box");
+    const prizeTitle = document.getElementById("res-prize-title");
+    if (finalScore >= 5) {
+      rankBadge.innerHTML = '<span style="background:#fef3c7;color:#78350f;padding:5px 18px;border-radius:20px;font-size:14px;font-weight:bold;display:inline-block;">🎉 Great score! Your place will be announced on Friday.</span>';
+      prizeTitle.textContent = "🏆 You are in the prize zone! Result will be announced on Friday.";
+      prizeBox.style.display = "block";
+    } else {
+      rankBadge.innerHTML = '<span style="background:#f3f4f6;color:#6b7280;padding:5px 18px;border-radius:20px;font-size:14px;display:inline-block;">Better luck next time!</span>';
+      prizeBox.style.display = "none";
+    }
+
+    showPage("page-result");
+  }
+</script>
+</body>
+</html>
